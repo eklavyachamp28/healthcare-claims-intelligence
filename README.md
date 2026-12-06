@@ -40,3 +40,7 @@ print(classify_claim("The claim was rejected due to missing prior authorization"
 ```
 
 The extension maps predictions to six operational categories and routes low-confidence results to human review. It is a separate optional baseline from the TF-IDF model, not a fine-tuned or clinically validated system. Never submit patient-identifiable data.
+
+## API readiness and human review
+
+`GET /health` reports whether `claims_model.joblib` exists through `model_loaded`. Start Uvicorn from the directory containing that artifact. A classification request returns HTTP 503 if it is missing. The API routes predictions below its 0.55 confidence threshold to `human_review` and includes the threshold in the response.
