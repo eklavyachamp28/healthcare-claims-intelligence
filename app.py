@@ -14,11 +14,11 @@ class Claim(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model_loaded": MODEL_PATH.exists()}
+    return {"status": "ok", "model_loaded": MODEL_PATH.is_file()}
 
 @app.post("/classify")
 def classify(claim: Claim):
-    if not MODEL_PATH.exists():
+    if not MODEL_PATH.is_file():
         raise HTTPException(status_code=503, detail="Model not found. Run python train.py first.")
     model = load(MODEL_PATH)
     probabilities = model.predict_proba(pd.Series([claim.description]))[0]
