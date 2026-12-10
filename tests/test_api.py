@@ -20,3 +20,9 @@ def test_health_detects_artifact_created_after_startup(tmp_path, monkeypatch):
     assert client.get("/health").json()["model_loaded"] is False
     dump({}, model_path)
     assert client.get("/health").json()["model_loaded"] is True
+
+
+def test_classify_rejects_description_shorter_than_eight_characters():
+    response = TestClient(app.app).post("/classify", json={"description": "short"})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "description"]
