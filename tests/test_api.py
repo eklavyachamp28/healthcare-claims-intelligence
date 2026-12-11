@@ -1,4 +1,5 @@
 from joblib import dump
+import numpy as np
 from fastapi.testclient import TestClient
 
 import app
@@ -26,3 +27,22 @@ def test_classify_rejects_description_shorter_than_eight_characters():
     response = TestClient(app.app).post("/classify", json={"description": "short"})
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "description"]
+
+
+def test_classify_routes_uncertain_scores_to_human_review(tmp_path, monkeypatch):
+    class Model:
+        classes_ = ["outpatient", "inpatient"]
+
+        def predict_proba(self, rows):
+            return np.array([[.54, .46]])
+
+    artifact = tmp_path / "claims_model.joblib"
+    artifact.touch()
+    monkeypatch.setattr(app, "MODEL_PATH", artifact)
+    monkeypatch.setattr(app, "load", lambda _: Model())
+
+    response = TestClient(app.app).post("/classify", json={
+        "description": "Synthetic outpatient claim"
+    })
+    assert response.status_code == 200
+    assert response.json()["route"] == "human_review"
