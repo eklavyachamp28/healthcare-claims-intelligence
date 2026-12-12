@@ -44,3 +44,5 @@ The extension maps predictions to six operational categories and routes low-conf
 ## API readiness and human review
 
 `GET /health` reports whether `claims_model.joblib` exists through `model_loaded`. Start Uvicorn from the directory containing that artifact. A classification request returns HTTP 503 if it is missing. The API routes predictions below its 0.55 confidence threshold to `human_review` and includes the threshold in the response.
+
+A classification response includes the predicted `category` and its `confidence` even when `route` is `human_review`. Use the route to decide whether to review the prediction before acting on it. A confidence of exactly 0.55 follows the `auto_triage` path.
