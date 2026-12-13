@@ -46,3 +46,18 @@ def test_classify_routes_uncertain_scores_to_human_review(tmp_path, monkeypatch)
     })
     assert response.status_code == 200
     assert response.json()["route"] == "human_review"
+
+
+def test_classify_uses_serialized_training_pipeline(tmp_path, monkeypatch):
+    from train import build_pipeline, make_dataset
+
+    data = make_dataset()
+    model = build_pipeline().fit(data["description"], data["category"])
+    artifact = tmp_path / "claims_model.joblib"
+    dump(model, artifact)
+    monkeypatch.setattr(app, "MODEL_PATH", artifact)
+
+    description = data["description"].iloc[0]
+    response = TestClient(app.app).post("/classify", json={"description": description})
+    assert response.status_code == 200
+    assert response.json()["category"] == model.predict([description])[0]
