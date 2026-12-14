@@ -61,3 +61,21 @@ def test_classify_uses_serialized_training_pipeline(tmp_path, monkeypatch):
     response = TestClient(app.app).post("/classify", json={"description": description})
     assert response.status_code == 200
     assert response.json()["category"] == model.predict([description])[0]
+
+
+def test_classify_auto_triages_at_confidence_threshold(tmp_path, monkeypatch):
+    class Model:
+        classes_ = ["outpatient", "inpatient"]
+
+        def predict_proba(self, rows):
+            return np.array([[.55, .45]])
+
+    artifact = tmp_path / "claims_model.joblib"
+    artifact.touch()
+    monkeypatch.setattr(app, "MODEL_PATH", artifact)
+    monkeypatch.setattr(app, "load", lambda _: Model())
+    response = TestClient(app.app).post("/classify", json={
+        "description": "Synthetic outpatient claim"
+    })
+    assert response.status_code == 200
+    assert response.json()["route"] == "auto_triage"
