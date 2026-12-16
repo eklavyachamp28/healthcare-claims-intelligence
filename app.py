@@ -10,7 +10,7 @@ REVIEW_THRESHOLD = 0.55
 app = FastAPI(title="Healthcare Claims Intelligence API", version="1.0.0")
 
 class Claim(BaseModel):
-    description: str = Field(min_length=8, max_length=5000)
+    description: str = Field(min_length=8, max_length=5000, pattern=r"\S")
 
 @app.get("/health")
 def health():
