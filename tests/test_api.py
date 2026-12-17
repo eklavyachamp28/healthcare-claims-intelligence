@@ -79,3 +79,9 @@ def test_classify_auto_triages_at_confidence_threshold(tmp_path, monkeypatch):
     })
     assert response.status_code == 200
     assert response.json()["route"] == "auto_triage"
+
+
+def test_classify_rejects_whitespace_only_description():
+    response = TestClient(app.app).post("/classify", json={"description": " \t" * 5})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "description"]
