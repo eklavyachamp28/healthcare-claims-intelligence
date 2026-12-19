@@ -48,3 +48,5 @@ The extension maps predictions to six operational categories and routes low-conf
 A classification response includes the predicted `category` and its `confidence` even when `route` is `human_review`. Use the route to decide whether to review the prediction before acting on it. A confidence of exactly 0.55 follows the `auto_triage` path.
 
 The `description` field must contain between 8 and 5,000 characters. Requests outside that range receive HTTP 422 before inference. Keep inputs synthetic when trying the example.
+
+A whitespace-only description also returns HTTP 422, even when it meets the length requirement. Include claim details in the description so the classifier has text to score.
